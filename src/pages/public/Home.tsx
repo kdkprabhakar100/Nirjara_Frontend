@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -263,6 +264,10 @@ export default function Home({
 
   const activeBranches =
     visibleBranches.length;
+
+  const desktopBranchTrack = useRef<HTMLDivElement>(null);
+  const [desktopBranchPosition, setDesktopBranchPosition] = useState(0);
+  const lastDesktopBranchPosition = Math.max(0, activeBranches - 3);
 
   /* ==========================================================
      STATS
@@ -2012,69 +2017,76 @@ export default function Home({
 
           {visibleBranches.length >
             0 && (
-            <div
-              className="
-                mx-auto
-                mt-16
+            <div className="mx-auto mt-16 hidden w-full max-w-7xl lg:block">
+              <div
+                id="home-desktop-branch-track"
+                ref={desktopBranchTrack}
+                onScroll={(event) => {
+                  const track = event.currentTarget;
+                  const maxScroll = track.scrollWidth - track.clientWidth;
+                  if (maxScroll <= 0) return;
 
-                hidden
-                w-full
-                max-w-7xl
-
-                grid-cols-3
-                items-stretch
-
-                gap-5
-
-                lg:grid
-
-                xl:gap-8
-              "
-            >
-              {visibleBranches.map(
-                (
-                  branch,
-                  index
-                ) => (
+                  setDesktopBranchPosition(
+                    Math.round((track.scrollLeft / maxScroll) * lastDesktopBranchPosition)
+                  );
+                }}
+                className={`grid items-stretch gap-5 xl:gap-8 ${
+                  activeBranches > 3
+                    ? "grid-flow-col auto-cols-[calc((100%_-_2.5rem)/3)] snap-x snap-mandatory overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none] -mx-4 -mt-3 -mb-8 scroll-px-4 px-4 pt-3 pb-14 xl:-mx-7 xl:auto-cols-[calc((100%_-_4rem)/3)] xl:scroll-px-7 xl:px-7"
+                    : "grid-cols-3"
+                }`}
+              >
+                {visibleBranches.map((branch, index) => (
                   <div
-                    key={`${branch.name}-desktop-${index}`}
-                    className="
-                      h-full
-                      min-w-0
-                    "
+                    key={branch._id ?? `${branch.name}-desktop-${index}`}
+                    className="h-full min-w-0 snap-start"
                   >
                     <BranchCard
-                      number={String(
-                        index +
-                          1
-                      ).padStart(
-                        2,
-                        "0"
-                      )}
-                      name={
-                        branch.name
-                      }
-                      address={
-                        branch.address
-                      }
-                      openingHours={
-                        branch.openingHours
-                      }
-                      phone={
-                        branch.phone
-                      }
-                      label={
-                        branch.label
-                      }
-                      mapUrl={
-                        branch.mapUrl
-                      }
-                      active={
-                        branch.active
-                      }
+                      number={String(index + 1).padStart(2, "0")}
+                      name={branch.name}
+                      address={branch.address}
+                      openingHours={branch.openingHours}
+                      phone={branch.phone}
+                      label={branch.label}
+                      mapUrl={branch.mapUrl}
+                      active={branch.active}
                     />
                   </div>
-                )
+                ))}
+              </div>
+              {lastDesktopBranchPosition > 0 && (
+                <div className="mt-6 flex justify-center">
+                  {Array.from({ length: lastDesktopBranchPosition + 1 }, (_, position) => {
+                    const isCurrent = position === Math.min(desktopBranchPosition, lastDesktopBranchPosition);
+
+                    return (
+                      <button
+                        key={position}
+                        type="button"
+                        aria-label={`Show branches ${position + 1} to ${position + 3}`}
+                        aria-controls="home-desktop-branch-track"
+                        aria-current={isCurrent ? "true" : undefined}
+                        className="group flex h-7 min-w-7 items-center justify-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-[#E75480]"
+                        onClick={() => {
+                          const track = desktopBranchTrack.current;
+                          if (!track) return;
+
+                          const maxScroll = track.scrollWidth - track.clientWidth;
+                          track.scrollTo({ left: (position / lastDesktopBranchPosition) * maxScroll });
+                        }}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`h-2 rounded-full motion-safe:transition-all ${
+                            isCurrent
+                              ? "w-8 bg-[#E75480]"
+                              : "w-2 bg-[#E75480]/20 group-hover:bg-[#E75480]/50"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
               )}
             </div>
           )}
