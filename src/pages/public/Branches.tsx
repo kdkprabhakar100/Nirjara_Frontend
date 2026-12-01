@@ -150,7 +150,7 @@ export default function Branches({
 
      MOBILE  < 640px    = 1 CARD
      TABLET  640-1023px = 2 CARDS
-     DESKTOP >= 1024px  = 3-COLUMN GRID
+     DESKTOP >= 1024px  = GRID
   ============================================================ */
 
   useEffect(() => {
@@ -987,15 +987,17 @@ export default function Branches({
                 ================================================= */}
 
                 <div
-                  className="
+                  className={`
                     hidden
 
                     lg:grid
-                    lg:grid-cols-3
                     lg:gap-5
 
                     xl:gap-6
-                  "
+                    ${branches.length === 4
+                      ? "mx-auto max-w-4xl lg:grid-cols-2"
+                      : "lg:grid-cols-3"}
+                  `}
                 >
                   {branches.map(
                     (
