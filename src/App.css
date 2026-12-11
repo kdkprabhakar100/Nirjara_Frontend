@@ -169,3 +169,28 @@ body,
     font-size: 1.2rem;
   }
 }
+
+@media (width < 640px) {
+  .Toastify__toast-container.Toastify__toast-container--top-right {
+    top: max(64px, calc(env(safe-area-inset-top) + 8px));
+    right: max(12px, env(safe-area-inset-right));
+    left: auto;
+    width: min(260px, calc(100% - 24px));
+    transform: none;
+  }
+
+  .Toastify__toast-container--top-right .Toastify__toast {
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 8px;
+    padding: 10px 32px 10px 12px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  .Toastify__toast-container--top-right .Toastify__toast-icon {
+    width: 16px;
+    margin-inline-end: 8px;
+  }
+}

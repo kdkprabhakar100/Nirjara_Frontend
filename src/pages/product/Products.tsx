@@ -7,6 +7,8 @@ import {
 import { Link } from "react-router";
 
 import { useCart } from "../../context/CartContext";
+import { animateToCart } from "../../utils/animateToCart";
+import { notifyCartAddition } from "../../utils/notifyCartAddition";
 
 import { toast } from "react-toastify";
 
@@ -207,6 +209,7 @@ export default function Products() {
 
   const handleAddToCart = (
     product: Product,
+    button: HTMLButtonElement,
   ) => {
     if (product.stock <= 0) {
       toast.error(
@@ -227,10 +230,9 @@ export default function Products() {
 
       quantity: 1,
     });
+    animateToCart(button, product.images?.[0]);
 
-    toast.success(
-      `${product.name} added to cart 💖`,
-    );
+    notifyCartAddition(product.name);
   };
 
   /* =======================================================
@@ -932,8 +934,8 @@ export default function Products() {
           <button
             type="button"
             disabled={product.stock <= 0}
-            onClick={() =>
-              handleAddToCart(product)
+            onClick={(event) =>
+              handleAddToCart(product, event.currentTarget)
             }
             className="
               mt-2
@@ -1337,8 +1339,8 @@ export default function Products() {
           <button
             type="button"
             disabled={product.stock <= 0}
-            onClick={() =>
-              handleAddToCart(product)
+            onClick={(event) =>
+              handleAddToCart(product, event.currentTarget)
             }
             className="
               mt-2.5
