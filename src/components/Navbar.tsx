@@ -277,6 +277,7 @@ export default function Navbar() {
 
           <NavLink
             to="/cart"
+            data-cart-animation-target
             aria-label="View cart"
             className="
               relative
@@ -412,6 +413,7 @@ export default function Navbar() {
 
           <NavLink
             to="/cart"
+            data-cart-animation-target
             onClick={() =>
               setOpen(
                 false

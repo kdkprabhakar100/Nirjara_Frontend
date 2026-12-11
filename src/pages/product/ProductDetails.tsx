@@ -1,6 +1,7 @@
 import {
   useEffect,
   useState,
+  type MouseEvent,
 } from "react";
 
 import {
@@ -10,6 +11,8 @@ import {
 } from "react-router";
 
 import { useCart } from "../../context/CartContext";
+import { animateToCart } from "../../utils/animateToCart";
+import { notifyCartAddition } from "../../utils/notifyCartAddition";
 
 import { toast } from "react-toastify";
 
@@ -173,7 +176,7 @@ export default function ProductDetails() {
      ADD TO CART
   ======================================================= */
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = async (event: MouseEvent<HTMLButtonElement>) => {
     if (!product) return;
 
     if (product.stock <= 0) {
@@ -191,10 +194,9 @@ export default function ProductDetails() {
       image: product.images?.[0],
       quantity: 1,
     });
+    animateToCart(event.currentTarget, product.images?.[0]);
 
-    toast.success(
-      `${product.name} added to cart 💖`,
-    );
+    notifyCartAddition(product.name);
 
     try {
       const res = await fetch(
